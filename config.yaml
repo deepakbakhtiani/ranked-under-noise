@@ -35,4 +35,4 @@ n_jobs: -1
 output_dir: outputs
 
 toy:
-  n_people: 20000
+  n_people: 20000   # toy data only; the real run used Synthea (100,000 people)
