@@ -39,13 +39,8 @@ def boot_fits(samples, eps):
     return run_bootstrap(df, cfg, epsilons=[eps], samples=samples)
 
 
-HAVE_RAW = Path(cfg["data"]["synthea_dir"]).exists()
-if HAVE_RAW:
-    df, audit = cohort()
-    sizes = df["county"].value_counts()
-else:
-    df, audit = None, None
-    sizes = S.county_sizes(cfg)
+_raw = Path(cfg["data"]["synthea_dir"])
+HAVE_RAW = (_raw / "patients.csv").exists() and (_raw / "encounters.csv").exists()
 
 # ---------- sidebar ----------
 with st.sidebar:
@@ -56,14 +51,27 @@ with st.sidebar:
     if not HAVE_RAW:
         st.caption("Live runs need the raw Synthea files, which are too large for GitHub. See the README.")
     use_saved = saved.exists() and mode == "View paper results"
-    runs = st.slider("DP fits per privacy budget", 20, 200, 50, 10, disabled=use_saved,
-                     help="The paper uses 200. Fewer runs make the demo faster.")
+    if use_saved:
+        runs = 200
+        st.caption("Saved study: 200 fits per privacy setting and 200 resamples.")
+    else:
+        runs = st.slider("DP fits per privacy budget", 20, 200, 50, 10,
+                         help="The paper uses 200. Fewer runs make the demo faster.")
     eps = st.select_slider("Privacy budget (epsilon)", options=cfg["epsilons"], value=1,
                            format_func=lambda e: "ln 2" if abs(e - np.log(2)) < 1e-9 else f"{e:g}")
     k = st.radio("Shortlist size", [1, 3, 5], index=1, horizontal=True)
     do_boot = True if use_saved else st.checkbox("Compare with sampling noise (slower)")
-    boot_n = st.slider("Resamples", 10, 200, 30, 10, disabled=use_saved or not do_boot)
+    boot_n = 200 if use_saved else st.slider("Resamples", 10, 200, 30, 10, disabled=not do_boot)
 
+if use_saved:
+    df, audit = None, None
+    sizes = S.county_sizes(cfg)
+elif HAVE_RAW:
+    df, audit = cohort()
+    sizes = df["county"].value_counts()
+else:
+    st.error("No saved results and no patient files found. See the README.")
+    st.stop()
 fits = pd.read_csv(saved) if use_saved else full_fits(runs)
 np_s = nonprivate_scores(fits, C)
 order = M.ranking(np_s)
