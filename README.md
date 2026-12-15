@@ -57,3 +57,5 @@ app.py                 Streamlit demo
 tests/                 uniqueness and norm checks
 .cursor/rules/         scope and privacy rules for Cursor's AI
 ```
+
+> All patient data is synthetic (Synthea). No real patients are included. The raw Synthea files are too large for GitHub, so only the saved results in `outputs/` are here.
