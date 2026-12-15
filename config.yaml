@@ -2,7 +2,7 @@
 seed: 20261204
 
 data:
-  source: toy                 # "synthea" or "toy" (toy = made-up data for a dry run only)
+  source: synthea                 # "synthea" or "toy" (toy = made-up data for a dry run only)
   synthea_dir: data/synthea/csv
   window_start: "2025-01-01"
   window_months: 12
