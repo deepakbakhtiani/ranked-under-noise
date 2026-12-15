@@ -10,6 +10,14 @@ All patient data is synthetic (MITRE's Synthea). No real patients are included.
 
 A health department ranks Massachusetts's 14 counties by a model's estimated chance of an ED visit and opens the reports for the top three. If that model is trained with differential privacy, does the same top three come back? Or was the list already unstable before any privacy noise?
 
+## Try it in one minute
+
+Clone the repo and run `streamlit run app.py`. It opens in **View paper results** mode, which reads the saved experiment in `outputs/` and needs no patient data. Choose epsilon = 2 and a shortlist of three counties.
+
+Without privacy noise, resampling brought back the original three counties in 46 of 200 runs (23%). With privacy noise on those same samples, they returned in 24 of 200 (12%). The saved runs are in [`fits_bootstrap.csv`](https://github.com/deepakbakhtiani/ranked-under-noise/blob/b88b60962bbd108cf323beef13609b24afbf6038/outputs/fits_bootstrap.csv).
+
+"Run a new experiment" retrains the models and needs the raw Synthea files. Its numbers will differ from the paper by a few points.
+
 ## Why this project
 
 Earlier work on differential privacy and decisions, such as the Census studies on redistricting and school funding, adds noise to finished statistics. Here the noise enters earlier, while a model learns from patient records, and the decision under test is the shortlist. The goal is not to recommend an epsilon. It is to offer a check: how often does a ranking keep its place?

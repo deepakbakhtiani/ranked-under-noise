@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from rankednoise import metrics as M
+from rankednoise import saved as S
 from rankednoise.config import load_config
 from rankednoise.data import load_cohort
 from rankednoise.experiments import run_bootstrap, run_full
@@ -38,21 +39,30 @@ def boot_fits(samples, eps):
     return run_bootstrap(df, cfg, epsilons=[eps], samples=samples)
 
 
-df, audit = cohort()
-sizes = df["county"].value_counts()
+HAVE_RAW = Path(cfg["data"]["synthea_dir"]).exists()
+if HAVE_RAW:
+    df, audit = cohort()
+    sizes = df["county"].value_counts()
+else:
+    df, audit = None, None
+    sizes = S.county_sizes(cfg)
 
 # ---------- sidebar ----------
 with st.sidebar:
     st.header("Settings")
     saved = Path(cfg["output_dir"]) / "fits_full.csv"
-    use_saved = saved.exists() and st.toggle("Use saved results from run_all.sh", value=True)
+    modes = ["View paper results"] + (["Run a new experiment"] if HAVE_RAW else [])
+    mode = st.radio("Mode", modes)
+    if not HAVE_RAW:
+        st.caption("Live runs need the raw Synthea files, which are too large for GitHub. See the README.")
+    use_saved = saved.exists() and mode == "View paper results"
     runs = st.slider("DP fits per privacy budget", 20, 200, 50, 10, disabled=use_saved,
                      help="The paper uses 200. Fewer runs make the demo faster.")
     eps = st.select_slider("Privacy budget (epsilon)", options=cfg["epsilons"], value=1,
                            format_func=lambda e: "ln 2" if abs(e - np.log(2)) < 1e-9 else f"{e:g}")
     k = st.radio("Shortlist size", [1, 3, 5], index=1, horizontal=True)
-    do_boot = st.checkbox("Compare with sampling noise (slower)")
-    boot_n = st.slider("Resamples", 10, 200, 30, 10, disabled=not do_boot)
+    do_boot = True if use_saved else st.checkbox("Compare with sampling noise (slower)")
+    boot_n = st.slider("Resamples", 10, 200, 30, 10, disabled=use_saved or not do_boot)
 
 fits = pd.read_csv(saved) if use_saved else full_fits(runs)
 np_s = nonprivate_scores(fits, C)
@@ -65,6 +75,10 @@ st.title("Ranked Under Noise")
 st.write("Does differential privacy change which Massachusetts counties a public health analyst "
          "would shortlist for closer review, when counties are ranked by a model's estimated "
          "probability of emergency department use?")
+if use_saved:
+    st.info("Showing the paper's saved results (200 runs per setting). Nothing on this page is recomputed.")
+else:
+    st.warning("New experiment: these are fresh runs and will differ by a few points from the paper.")
 if cfg["data"]["source"] != "synthea":
     st.warning("Running on made-up toy data. Switch `data.source` to `synthea` in config.yaml "
                "before reading anything into these numbers.")
@@ -73,7 +87,7 @@ failed = int(fits[(fits["kind"] == "dp") & np.isclose(fits["epsilon"], eps)][C[0
 c1, c2, c3, c4 = st.columns(4)
 ov = M.overlap_with(dp, C, ref_top, k)
 gap, kin, kout = M.cutoff_gap(dp, np_s, k)
-c1.metric("People in cohort", f"{len(df):,}")
+c1.metric("People in cohort", f"{S.cohort_total(cfg) if use_saved else len(df):,}")
 c2.metric(f"Fits with the same top {k}", f"{(ov == k).mean():.0%}")
 c3.metric("Average overlap", f"{ov.mean():.2f} of {k}")
 c4.metric("Failed fits (kept in logs)", failed)
@@ -136,7 +150,11 @@ st.subheader("Privacy noise compared with sampling noise")
 st.caption("Claim tested: some list changes come from ordinary sampling variation, not privacy. "
            "Patients are resampled within counties, then refit with and without DP.")
 if do_boot:
-    b = boot_fits(boot_n, eps).dropna(subset=C)
+    if use_saved:
+        b = S.load_bootstrap(cfg)
+        b = b[(b["kind"] == "boot_nonprivate") | np.isclose(b["epsilon"], eps)].dropna(subset=C)
+    else:
+        b = boot_fits(boot_n, eps).dropna(subset=C)
     parts = [("Resampled, nonprivate", b[b["kind"] == "boot_nonprivate"]),
              ("Resampled, DP", b[b["kind"] == "boot_dp"]),
              ("Full data, DP", dp)]
@@ -160,17 +178,20 @@ st.download_button("Download worksheet (CSV)", ws.to_csv(index=False), f"workshe
 
 # ---------- 7. guarantee scope ----------
 st.subheader("What the privacy guarantee covers here")
-X, _ = encode(df, cfg)
-checks = pd.DataFrame({
-    "Check": ["Each person appears once (record-level = person-level protection)",
-              f"Every encoded row has norm ≤ √3 = {DATA_NORM:.3f}",
-              "Age bounds and data_norm set in config, not estimated from records",
-              "Reference patient rows also within the norm bound"],
-    "Result": ["Pass" if df["person_id"].is_unique else "Fail",
-               "Pass" if np.linalg.norm(X, axis=1).max() <= DATA_NORM + 1e-12 else "Fail",
-               f"Age {cfg['features']['age_min']} to {cfg['features']['age_max']}",
-               "Pass" if np.linalg.norm(reference_rows(cfg), axis=1).max() <= DATA_NORM + 1e-12 else "Fail"]})
-st.table(checks)
+if use_saved:
+    st.code((Path(cfg["output_dir"]) / "dp_check.txt").read_text())
+else:
+    X, _ = encode(df, cfg)
+    checks = pd.DataFrame({
+        "Check": ["Each person appears once (record-level = person-level protection)",
+                  f"Every encoded row has norm ≤ √3 = {DATA_NORM:.3f}",
+                  "Age bounds and data_norm set in config, not estimated from records",
+                  "Reference patient rows also within the norm bound"],
+        "Result": ["Pass" if df["person_id"].is_unique else "Fail",
+                   "Pass" if np.linalg.norm(X, axis=1).max() <= DATA_NORM + 1e-12 else "Fail",
+                   f"Age {cfg['features']['age_min']} to {cfg['features']['age_max']}",
+                   "Pass" if np.linalg.norm(reference_rows(cfg), axis=1).max() <= DATA_NORM + 1e-12 else "Fail"]})
+    st.table(checks)
 st.markdown(
     "- Each DP fit is ε-DP for the model's coefficients. This demo runs many fits on the same data "
     "to **measure variability**. It is not a release: publishing all of them would spend the budget "

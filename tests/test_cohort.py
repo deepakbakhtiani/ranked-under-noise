@@ -1,3 +1,11 @@
+import pytest
+from pathlib import Path
+
+pytestmark = pytest.mark.skipif(
+    not Path("data/synthea/csv/patients.csv").exists(),
+    reason="raw Synthea files are not included in the repo",
+)
+
 import numpy as np
 from rankednoise.config import load_config
 from rankednoise.data import load_cohort
