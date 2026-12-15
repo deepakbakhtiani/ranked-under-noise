@@ -45,7 +45,7 @@ sizes = df["county"].value_counts()
 with st.sidebar:
     st.header("Settings")
     saved = Path(cfg["output_dir"]) / "fits_full.csv"
-    use_saved = saved.exists() and st.toggle("Use saved results from run_all.sh", value=False)
+    use_saved = saved.exists() and st.toggle("Use saved results from run_all.sh", value=True)
     runs = st.slider("DP fits per privacy budget", 20, 200, 50, 10, disabled=use_saved,
                      help="The paper uses 200. Fewer runs make the demo faster.")
     eps = st.select_slider("Privacy budget (epsilon)", options=cfg["epsilons"], value=1,
