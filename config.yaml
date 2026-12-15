@@ -1,0 +1,38 @@
+# Every setting lives here. Nothing is estimated from the patient records.
+seed: 20261204
+
+data:
+  source: toy                 # "synthea" or "toy" (toy = made-up data for a dry run only)
+  synthea_dir: data/synthea/csv
+  window_start: "2025-01-01"
+  window_months: 12
+
+counties: [Barnstable, Berkshire, Bristol, Dukes, Essex, Franklin, Hampden,
+           Hampshire, Middlesex, Nantucket, Norfolk, Plymouth, Suffolk, Worcester]
+reference_county: Middlesex   # the county with no indicator column
+
+features:
+  age_min: 18                 # fixed bounds, never computed from the data
+  age_max: 100
+  sex_codes: {F: 1, M: 0}
+
+model:
+  C: 1.0                      # same C for the nonprivate and DP models
+  max_iter: 1000
+
+reference_patient:
+  age: 50
+  sex: F
+
+shortlist_k: 3
+also_report_k: [1, 5]
+epsilons: [0.1, 0.25, 0.5, 0.6931471805599453, 1, 2, 5, 10]   # 0.693... = ln 2
+runs_per_epsilon: 200
+bootstrap_samples: 200
+cv_folds: 5
+near_tie_pp: 1.0              # score gap (percentage points) treated as a near-tie
+n_jobs: -1
+output_dir: outputs
+
+toy:
+  n_people: 20000

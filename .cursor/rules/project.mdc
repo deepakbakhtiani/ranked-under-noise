@@ -1,0 +1,34 @@
+---
+description: Scope and guardrails for the Ranked Under Noise project
+alwaysApply: true
+---
+# Ranked Under Noise
+
+Research question: does differential privacy change which Massachusetts counties a public health
+analyst would shortlist (top 3, with top 1 and top 5 as checks) for closer review, when counties are
+ranked by a model's estimated probability of emergency department use? Data: Synthea / SyntheticMass.
+
+## Scope
+- This is a planning and review decision study. It does NOT inform ER treatment, forecast demand,
+  model population growth, or target subsidies or drug development. Do not add features for those.
+- A county score is the predicted probability for one reference patient (age 50, female code).
+  Never describe it as an observed county ED rate or as causal.
+
+## Privacy rules that must not be broken
+- Features: age scaled to [0,1] with FIXED bounds from config.yaml, sex 0/1, 13 county indicators.
+  data_norm = sqrt(3). Never compute bounds, data_norm, or scaling from the records.
+- One row per person. Tests must check uniqueness and that every row norm <= data_norm.
+- Nonprivate model: sklearn LogisticRegression. DP model: diffprivlib LogisticRegression. Same
+  features, same C.
+- Many DP fits on the same data measure variability; they are not a release. Do not write text or UI
+  that implies the dashboard itself is differentially private.
+
+## Engineering rules
+- All settings live in config.yaml. Log every seed. Never drop failed or non-converged fits; log them.
+- Report moves onto and off the shortlist separately. Selection frequencies are descriptive, not a
+  recommended epsilon.
+- Everything reproducible from run_all.sh.
+
+## Open checks (confirm against the installed diffprivlib version)
+- Neighbor definition (replace-one vs add/remove) used by diffprivlib's LogisticRegression.
+- How the intercept interacts with data_norm.
