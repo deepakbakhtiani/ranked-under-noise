@@ -187,7 +187,9 @@ st.download_button("Download worksheet (CSV)", ws.to_csv(index=False), f"workshe
 # ---------- 7. guarantee scope ----------
 st.subheader("What the privacy guarantee covers here")
 if use_saved:
-    st.code((Path(cfg["output_dir"]) / "dp_check.txt").read_text())
+    st.write("The library audit saved with the study is below, for anyone who wants to check how the privacy mechanism is applied.")
+    with st.expander("Technical: how diffprivlib applies the privacy mechanism"):
+        st.code((Path(cfg["output_dir"]) / "dp_check.txt").read_text())
 else:
     X, _ = encode(df, cfg)
     checks = pd.DataFrame({
