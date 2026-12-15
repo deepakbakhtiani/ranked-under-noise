@@ -1,0 +1,8 @@
+{
+  "patients_in_file": 114739,
+  "dropped_not_ma_county": 0,
+  "dropped_dead_before_window": 13676,
+  "dropped_under_18": 23298,
+  "no_encounters_on_record": 0,
+  "cohort_size": 77765
+}

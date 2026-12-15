@@ -1,0 +1,15 @@
+county,nonprivate_rank,nonprivate_score_pct,dp_median_score_pct,dp_score_spread_pp,dp_shortlist_frequency,people_in_county,flag
+Essex,1,17.61453000922127,17.33068083520997,15.152348043724274,0.12,8453,Near-tie: review alongside neighboring counties
+Hampden,2,17.536165135876043,16.742392299280628,20.120479534774375,0.165,5077,Near-tie: review alongside neighboring counties
+Berkshire,3,16.92851212371835,16.348862712363932,50.07798425612655,0.36,1511,Near-tie: review alongside neighboring counties
+Dukes,4,16.811851339109808,7.402170895662885,99.99969290906797,0.435,215,Near-tie: review alongside neighboring counties
+Bristol,5,16.7866779708363,17.076734885376506,20.636495852257507,0.14,6460,Near-tie: review alongside neighboring counties
+Suffolk,6,16.61859336004118,16.186148132900563,13.093174686384918,0.07,8796,Near-tie: review alongside neighboring counties
+Middlesex,7,16.538760771351203,15.428969907697654,18.197264048164662,0.105,17856,Near-tie: review alongside neighboring counties
+Worcester,8,16.377342333669436,16.525917946233122,11.926002629180877,0.065,9018,Near-tie: review alongside neighboring counties
+Norfolk,9,16.109256992622274,16.2430481412591,14.898119221271921,0.09,7629,Near-tie: review alongside neighboring counties
+Hampshire,10,15.68128337864688,15.595954218264268,45.2955111088673,0.26,2047,Near-tie: review alongside neighboring counties
+Nantucket,11,15.623041924013881,10.795047262789868,99.99999945518137,0.455,116,Near-tie: review alongside neighboring counties
+Barnstable,12,15.565515225681512,17.30631683403837,33.68738864012107,0.265,3502,Near-tie: review alongside neighboring counties
+Plymouth,13,15.384012316642595,15.729600831086882,19.822349443558725,0.07,6168,
+Franklin,14,14.261804369115582,13.399400195501268,64.40499045756965,0.4,917,Near-tie: review alongside neighboring counties
